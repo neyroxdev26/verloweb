@@ -31,7 +31,7 @@ function loadSite() {
   if (!_sitePromise) {
     _sitePromise = fetch("/api/data")
       .then(r => { if (!r.ok) throw new Error("no api"); return r.json(); })
-      .catch(() => (typeof SITE_DATA !== "undefined" ? SITE_DATA : { works: [], team: [] }));
+      .catch(() => (typeof SITE_DATA !== "undefined" ? SITE_DATA : { works: [], team: [], reviews: [] }));
   }
   return _sitePromise;
 }
@@ -151,5 +151,56 @@ function loadSite() {
     const refresh = () => cards.forEach(updatePresence);
     refresh();
     setInterval(refresh, 60000);
+  });
+})();
+
+/* ===== Customer Reviews (added under the Team section on the About page) ===== */
+(function () {
+  const teamGrid = document.getElementById("team-grid");
+  if (!teamGrid) return;
+  const teamSection = teamGrid.closest("section");
+  if (!teamSection) return;
+
+  const section = document.createElement("section");
+  section.className = "reviews";
+  section.innerHTML = `
+    <div class="container">
+      <div class="svc-panel reviews-panel">
+        <h2 class="svc-title">Customer Reviews</h2>
+        <div class="reviews-grid" id="reviews-grid"></div>
+      </div>
+    </div>`;
+  teamSection.after(section);
+
+  loadSite().then(site => {
+    const list = site.reviews || [];
+    if (!list.length) { section.remove(); return; }
+
+    const stars = (n) => "★".repeat(n) + "☆".repeat(5 - n);
+
+    const grid = section.querySelector("#reviews-grid");
+    grid.innerHTML = list.map(r => {
+      const n = Math.min(5, Math.max(1, Number(r.rating) || 5));
+      const id = /^\d{15,25}$/.test(r.discordId || "") ? r.discordId : "";
+      return `
+        <article class="review-card">
+          <div class="stars" role="img" aria-label="${n} out of 5">${stars(n)}</div>
+          <p class="review-text">“${esc(r.text)}”</p>
+          <div class="review-user">
+            <div class="r-av">
+              <span>${esc((r.name || "?").charAt(0).toUpperCase())}</span>
+              ${id ? `<img src="https://api.lanyard.rest/${id}.png" alt="" loading="lazy">` : ""}
+            </div>
+            <div>
+              <strong>${esc(r.name)}</strong>
+              <small>${esc(CATEGORY_LABELS[r.service] || "Verified customer")}</small>
+            </div>
+          </div>
+        </article>`;
+    }).join("");
+
+    grid.querySelectorAll(".r-av img").forEach(i =>
+      i.addEventListener("error", () => i.remove())
+    );
   });
 })();
