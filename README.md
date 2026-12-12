@@ -9,3 +9,4 @@
    SESSION_SECRET  random string:  node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 4. Redeploy. Open the site and press Ctrl + Shift + L (mobile: tap the copyright line 5 times).
 5. Team members must join the Lanyard Discord server once (github.com/Phineas/Lanyard) so avatar + status show.
+deploy
