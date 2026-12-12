@@ -217,3 +217,40 @@ a { text-decoration: none; color: inherit; }
   html { scroll-behavior: auto; }
   .svc-card, .svc-btn, .svc-arrow { transition: none; }
 }
+/* ===== Footer strip ===== */
+.footer-bottom {
+  padding: 30px 0 26px;
+  background: rgba(0, 0, 0, .65);
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+.footer-bottom .container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.fb-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 1.15rem;
+  font-weight: 300;
+  letter-spacing: .3px;
+  color: var(--gray);
+}
+.fb-brand strong { font-weight: 800; color: var(--white); }
+.fb-brand::before {
+  content: "";
+  width: 22px;
+  height: 20px;
+  background: var(--white);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 28'%3E%3Cpath d='M2 2H10L16 18L22 2H30L19 26H13Z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 28'%3E%3Cpath d='M2 2H10L16 18L22 2H30L19 26H13Z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.fb-copy { margin: 0; font-size: .85rem; color: var(--gray); }
+.fb-copy strong { color: var(--white); }
+
+/* Less empty space above the strip */
+.team, .works, .services { padding-bottom: 60px; }
