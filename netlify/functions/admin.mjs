@@ -23,6 +23,7 @@ export default async (req) => {
   const data = (await store.get("site", { type: "json" })) || {};
   data.works = data.works || [];
   data.team = data.team || [];
+  data.reviews = data.reviews || [];
 
   switch (body.action) {
     case "list":
@@ -96,6 +97,28 @@ export default async (req) => {
 
     case "deleteMember":
       data.team = data.team.filter((m) => m.discordId !== String(body.discordId));
+      break;
+
+    case "addReview": {
+      const name = clean(body.name, 40);
+      const text = clean(body.text, 400);
+      const rating = Math.round(Number(body.rating));
+      const service = clean(body.service, 20);
+      const discordId = clean(body.discordId, 25);
+
+      if (!name) return json({ error: "Customer name is required" }, 400);
+      if (!text) return json({ error: "Review text is required" }, 400);
+      if (!(rating >= 1 && rating <= 5)) return json({ error: "Rating must be 1 to 5" }, 400);
+      if (service && !CATEGORIES.includes(service)) return json({ error: "Invalid service" }, 400);
+      if (discordId && !/^\d{15,25}$/.test(discordId)) return json({ error: "Invalid Discord ID" }, 400);
+      if (data.reviews.length >= 40) return json({ error: "Reviews limit reached (40)" }, 400);
+
+      data.reviews.unshift({ id: rid(8), name, text, rating, service, discordId });
+      break;
+    }
+
+    case "deleteReview":
+      data.reviews = data.reviews.filter((r) => r.id !== body.id);
       break;
 
     default:
